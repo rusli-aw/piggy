@@ -9,6 +9,10 @@ Built for the ALFRD Hackathon, Alfrd x Cognition "Agents in the Middle" track. M
 - **Fiona (reviewer)** gets a bank rec that ties to the penny, Stripe payouts split into sales, refunds and fees, a list of lines with no evidence, and a review queue where her decisions are recorded.
 - **Maya (client)** asks Piggy questions by chat or voice and sees the source rows behind each answer.
 
+## Live site
+
+https://rusli-aw.github.io/piggy/ is deployed by `.github/workflows/pages.yml` on every push to `main`.
+
 ## Run it
 
 Open `web/index.html` in a browser. Click **Use Larkhall sample** and then **Close the books**.
