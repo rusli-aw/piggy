@@ -4,64 +4,46 @@ Books that close themselves. Piggy takes a small business's raw files (bank CSVs
 
 Built for the ALFRD Hackathon, Alfrd x Cognition "Agents in the Middle" track. Main route **Close**, with **Advise** through the Piggy chat. Client: **Larkhall Coffee Roasters Ltd** from the Keane & Keith pack.
 
-## Who it's for
+## How it fits together
 
-- **Fiona (reviewer)** gets a bank rec that ties to the penny, Stripe payouts split into sales, refunds and fees, a list of lines with no evidence, and a review queue where her decisions are recorded.
-- **Maya (client)** asks Piggy questions by chat or voice and sees the source rows behind each answer.
+- **Backend:** [StealthOperation/Piggy_AI](https://github.com/StealthOperation/Piggy_AI). It reads the raw client files, explains every bank line, builds the nine VAT boxes, raises flags and runs Fiona's 24 checks. Its results are committed in `out/<quarter>/*.json`.
+- **Frontend (this repo):** a static page that loads those committed JSON files from GitHub at runtime, so it always shows the backend's latest committed close. Every figure links back to the original file and row in the backend repo.
 
-## Live site
+## What's on the page
 
-https://rusli-aw.github.io/piggy/ is deployed by `.github/workflows/pages.yml` on every push to `main`.
+- **Top.** The client name, a switch between the worked quarter (Jun–Aug) and the open quarter (Sep–Nov), and a card for each VAT box. Piggy's mood follows invoice health: the share of bank lines explained, less a penalty for each open flag (3 points per high, 1 per medium, 0.25 per low). 85 and above is happy, 65 to 85 is calm, and below 65 is sad.
+- **Box drill-down.** Click a box to see every record behind it, with its file and row or page. The worked quarter also shows the check against Tom's working papers.
+- **Stripe payouts.** Pick a payout to see its sales, refunds and fees next to the matching bank line, plus every Stripe item.
+- **Flags.** Each flag shows its reason, evidence and question, with Accept, Reject and Ask client buttons and an optional note. Decisions are saved in the browser and can be written straight to a `decisions.json` file (Chrome's file access) or downloaded. The format matches `out/decisions.json` in the backend, which the next `make open` applies.
+- **This week.** What the new emails, WhatsApp messages and voice notes changed, each with the quoted source.
+- **Checklist.** Fiona's 24 checks marked pass, needs review or n/a, with the reason for each.
+- **Bank lines.** Every line and what explains it, searchable, with an "only unexplained" filter.
 
 ## Run it
 
-Open `web/index.html` in a browser. Click **Use Larkhall sample** and then **Close the books**.
+Open https://rusli-aw.github.io/piggy/ or `web/index.html`. To point it at a local backend run, serve the backend's `out/` folder from the same origin and add `?data=out/` to the URL.
 
-To rebuild after editing `web/src.html`:
+Build after editing `web/app.html`, `web/base.css` or `web/pig.html`:
 
 ```bash
 python3 scripts/build.py
 ```
-
-To regenerate the sample from the data pack:
-
-```bash
-python3 scripts/build_sample.py <path-to-keane-keith-pack> data/sample.json
-python3 scripts/build.py
-```
-
-## How matching works (deterministic, runs in the browser)
-
-| Bank line | Matched when |
-|---|---|
-| `STRIPE PAYMENTS UK LTD` | A Stripe payout has the same date and the same net amount |
-| Has a reference such as `LCR-1223` or `VC-2026-10` | An uploaded file name contains that reference |
-| `TILLPOINT SETTLEMENT` | A TillPoint export for that month is uploaded |
-| `THAMESIDE CARD SERVICES` | A card statement is uploaded |
-| Rent, salaries, HMRC, loan, bank fees, market cash and pitch | A standing rule explains it (shown in the UI) |
-| Anything else | Flagged as missing evidence |
-
-Invoice health is the share of bank lines that are matched. Piggy's mood follows it: 85% and above is happy, 65 to 85% is calm, and below 65% is sad. Piggy turns alarmed while a suspected phish is on hold.
 
 ## Built today, reused, mocked
 
-- **Built today:** everything in `web/` and `scripts/`, including the matching logic, the UI and the pig illustration (an original SVG).
-- **Reused:** the Keane & Keith synthetic data pack (CC BY 4.0, "Keane & Keith synthetic data, Alfrd"). The Manrope font comes from Google Fonts. `@elevenlabs/client` is loaded from jsDelivr when voice is turned on.
-- **Not yet connected (the UI says so and does not fake it):**
-  - n8n ask, close and decision webhooks
-  - the ElevenLabs voice agent
-  - receipt photo reading (planned as an n8n vision step)
-- **Review queue items** are hand-entered from real pack files (`this-week/` and the client email folder). Decisions are saved in the browser, and also sent to n8n when that webhook is set.
+- **Built today:** everything in `web/` and `scripts/`, including the original pig SVG.
+- **Reused:** our own backend results (StealthOperation/Piggy_AI), the Keane & Keith synthetic data pack (CC BY 4.0, "Keane & Keith synthetic data, Alfrd"), the Manrope font from Google Fonts, and `@elevenlabs/client` from jsDelivr when voice is turned on.
+- **Not yet connected (the UI says so and does not fake it):** the n8n ask and decision webhooks, and the ElevenLabs voice agent.
 
 ## Config
 
-Set these at the top of the script in `web/src.html`:
+Set these at the top of the script in `web/app.html`:
 
 | Key | Purpose |
 |---|---|
-| `N8N_ASK_WEBHOOK` | POST `{question, client, summary}` returns `{answer, open?:[{kind:'line'\|'payout', id}], handoff?:{title, question}}` |
-| `N8N_CLOSE_WEBHOOK` | POST of the close results after each run |
-| `N8N_DECISION_WEBHOOK` | POST `{item_id, decision, at, by}` |
-| `ELEVENLABS_AGENT_ID` | Conversational AI agent. Register the client tools `get_close_summary`, `open_bank_line`, `open_payout` and `flag_for_fiona` on it |
+| `DATA_BASE` | Where the backend results live. Defaults to raw GitHub for StealthOperation/Piggy_AI `out/` |
+| `N8N_ASK_WEBHOOK` | POST `{question, client, summary}` returns `{answer, open_box?, open_flag?}` |
+| `N8N_DECISION_WEBHOOK` | POST of the full decisions object after each decision |
+| `ELEVENLABS_AGENT_ID` | Conversational AI agent with the client tools `get_close_summary`, `open_box` and `open_flags` |
 
 Keep real keys out of the repo and out of the demo recording.
