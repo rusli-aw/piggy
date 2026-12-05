@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>piggy · Larkhall VAT close</title>
+<title>piggy · your VAT close</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -69,7 +69,7 @@ td:first-child{white-space:nowrap}
 <section class="hero"><div class="wrap">
   <div>
     <h1>Books that<br>close themselves.</h1>
-    <p class="lead">Drop in the quarter's bank exports and paperwork. Piggy explains every line, builds the VAT return and leaves only the real questions for your accountant.</p>
+    <p class="lead">Drop in your bank exports and paperwork. Piggy explains every line, builds your VAT return and leaves only the real questions for your accountant.</p>
     <label class="droppill" id="heroDrop">Drop bank CSVs, invoices and receipts
       <span class="go">↓</span><input type="file" multiple hidden data-picker></label>
   </div>
@@ -80,33 +80,32 @@ td:first-child{white-space:nowrap}
 <div class="wrap">
   <div class="features">
     <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
-      <h3>Upload as it comes.</h3><p>Bank exports, Stripe reports, bills, receipts and the client's messages, in whatever shape they arrive.</p></div>
+      <h3>Upload as it comes.</h3><p>Your bank exports, Stripe reports, bills, receipts and messages, in whatever shape they arrive.</p></div>
     <div class="feat"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
-      <h3>Every figure traced.</h3><p>Each VAT box opens to the rows behind it, back to the original file, row and page.</p></div>
+      <h3>Every figure traced.</h3><p>Each of your VAT boxes opens to the rows behind it, back to the original file, row and page.</p></div>
     <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
-      <h3>People decide.</h3><p>Anything unproven or suspicious waits for Fiona, and her decision is saved for the next run.</p></div>
+      <h3>People decide.</h3><p>Anything unproven or suspicious waits for your accountant, and their decision is saved for the next run.</p></div>
   </div>
   <section class="work" id="work">
     <div class="card">
-      <div class="cardhead"><h2>The upload</h2><button class="ghost" id="sampleBtn">🗂 Open Larkhall's close</button></div>
-      <label class="f">Client</label><div class="chips"><span class="pill on">Larkhall Coffee Roasters Ltd</span></div>
+      <div class="cardhead"><h2>The upload</h2><button class="ghost" id="sampleBtn">🗂 Try it with sample data</button></div>
       <label class="f">Documents</label>
-      <label class="dz" id="dz"><b>Drop files here</b> or click to browse<br><span class="hint">Or choose the client's whole folder.</span><input type="file" multiple hidden data-picker></label>
+      <label class="dz" id="dz"><b>Drop your files here</b> or click to browse<br><span class="hint">Or choose your whole folder.</span><input type="file" multiple hidden data-picker></label>
       <div class="actions" style="margin-top:10px"><label class="ghost">📁 Choose a folder<input type="file" webkitdirectory multiple hidden data-picker></label></div>
     </div>
     <div class="card" id="statusCard"><div class="empty"><div id="emptyPig" style="width:150px;margin:0 auto"></div>
-      <h3>Nothing uploaded yet</h3><p>Drop the client's files and I'll check them against the close agent's latest run, then open the VAT close.</p></div></div>
+      <h3>Nothing uploaded yet</h3><p>Drop your files and I'll check them against your latest close, then open your VAT return.</p></div></div>
   </section>
 </div>
 </div>
 <div id="dash" hidden>
 <section class="hero top"><div class="wrap">
   <div>
-    <h1 class="client" id="client">Larkhall Coffee Roasters Ltd</h1>
+    <h1 class="client" id="client">Your VAT close</h1>
     <div class="meta" id="meta">Loading the close…</div>
     <div class="seg" id="quarters">
-      <button data-q="2026-06_2026-08">Worked quarter · Jun–Aug</button>
-      <button data-q="2026-09_2026-11">Open quarter · Sep–Nov</button>
+      <button data-q="2026-06_2026-08">Last quarter · Jun–Aug</button>
+      <button data-q="2026-09_2026-11">This quarter · Sep–Nov</button>
     </div><span class="status" id="statusTag"></span>
   </div>
   <div><div id="heroPig" style="width:190px;margin:0 auto"></div><div class="healthline" id="healthLine"></div></div>
@@ -123,7 +122,7 @@ td:first-child{white-space:nowrap}
 <div id="drawer"></div>
 <button id="fab" data-openchat><span id="fabPig"></span>Ask Piggy</button>
 <div id="chat">
-  <div class="top" style="padding:10px 14px"><span id="chatPig"></span><div><div class="who">Piggy</div><div class="st" id="chatStatus">Ask me about Larkhall's numbers</div></div><button id="closeChat">✕</button></div>
+  <div class="top" style="padding:10px 14px"><span id="chatPig"></span><div><div class="who">Piggy</div><div class="st" id="chatStatus">Ask me about your numbers</div></div><button id="closeChat">✕</button></div>
   <div class="msgs" id="msgs"></div>
   <div class="sugg" id="sugg"></div>
   <form class="composer" id="composer"><input id="q" placeholder="Ask Piggy…" autocomplete="off"><button type="button" class="mic" id="mic">🎙</button></form>
@@ -211,8 +210,8 @@ async function switchQuarter(q){
   try { D = await load(q); } catch (e) { setThink(false); setMood('alarmed'); $('#view').innerHTML = `<div class="err">Could not load the backend results from ${esc(CONFIG.DATA_BASE)}. ${esc(e.message)}</div>`; return; }
   setThink(false); selPayout = D.payouts[0]?.payout_id;
   const v = D.vat;
-  $('#client').textContent = v.client;
-  $('#meta').textContent = `VAT ${v.vrn} · ${v.period_start} to ${v.period_end} · generated ${v.generated_at.replace('T',' ')}`;
+  $('#client').textContent = 'Your VAT close';
+  $('#meta').textContent = `${v.client} · VAT ${v.vrn} · ${v.period_start} to ${v.period_end} · generated ${v.generated_at.replace('T',' ')}`;
   const closed = !/draft/i.test(v.status || '') && q.startsWith('2026-06');
   $('#statusTag').className = 'status ' + (/draft/i.test(v.status) ? 'draft' : 'closed'); $('#statusTag').textContent = v.status;
   computeHealth(); renderBoxes(); render();
@@ -274,7 +273,7 @@ V.flags = () => {
       ${/security|bank details/i.test(f.id+f.title) && !d ? '<span class="tag hold">on hold</span>' : ''}</h4>
       <div>${esc(f.reason)}</div><div class="hint">Tried: ${esc(f.tried||'')}</div>
       ${(f.evidence||[]).map(e => `<div class="ev"><b>evidence</b>${srcLink(e)}${e.quote?`<div class="quote">${esc(e.quote)}</div>`:''}</div>`).join('')}
-      <div class="ask"><b>Question for ${esc(f.ask)}.</b> ${esc(f.question)}</div>
+      <div class="ask"><b>Question for ${f.ask === 'Maya' ? 'you' : 'your accountant'}.</b> ${esc(f.question)}</div>
       ${d ? `<div class="done">✓ <b>${esc(d.decision)}</b> · ${esc(d.at)}${d.note?' · '+esc(d.note):''} <button class="pill" data-undo="${esc(f.id)}">Undo</button></div>`
         : f.status !== 'open' ? `<div class="done">Status from the backend: <b>${esc(f.status)}</b>${f.decision_note?' · '+esc(f.decision_note):''}</div>`
         : `<div class="actions"><input data-note="${esc(f.id)}" placeholder="Note (optional)" style="border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:13px var(--font);flex:1;min-width:160px">
@@ -293,7 +292,7 @@ V.week = () => { const ch = D.vat.inbox?.changes || [];
 };
 
 V.check = () => { const cl = D.vat.checklist, t = r => cl.filter(c => c.result === r).length; let sec = '';
-  return `<div class="eq"><div><b class="ok">${t('pass')}</b><span>pass</span></div><div><b style="color:var(--warn)">${t('needs review')}</b><span>need review</span></div><div><b>${t('n/a')}</b><span>not applicable</span></div><div><b>${cl.length}</b><span>Fiona's checks</span></div></div>
+  return `<div class="eq"><div><b class="ok">${t('pass')}</b><span>pass</span></div><div><b style="color:var(--warn)">${t('needs review')}</b><span>need review</span></div><div><b>${t('n/a')}</b><span>not applicable</span></div><div><b>${cl.length}</b><span>accountant's checks</span></div></div>
   <table>${cl.map(c => (c.section !== sec ? `<tr><td colspan="3" class="secthead">${esc(sec = c.section)}</td></tr>` : '') +
     `<tr><td>${c.n}</td><td>${esc(c.text)}<div class="hint">${esc(c.why)}</div></td><td><span class="res ${c.result==='pass'?'pass':c.result==='n/a'?'na':'nr'}">${esc(c.result)}</span></td></tr>`).join('')}</table>`; };
 
@@ -334,8 +333,8 @@ document.addEventListener('change', e => { if (e.target.matches('[data-onlyflagg
 /* ================= Ask Piggy ================= */
 const say = (t, who='pig') => { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = t; $('#msgs').append(d); $('#msgs').scrollTop = 1e9; };
 const status = t => $('#chatStatus').textContent = t;
-say("Hi Maya! Ask me why a number is what it is. I'll answer from the close and show you where it came from. Anything the records can't settle goes to Fiona.");
-$('#sugg').innerHTML = ['Why is Box 5 a repayment this quarter?', 'Sales are up but the bank keeps going down. Why?', 'Steamline want 10x my biggest order on 60-day terms. Can I take it?']
+say("Hi! Ask me why any of your numbers is what it is. I'll answer from your close and show you where it came from. Anything your records can't settle goes to your accountant.");
+$('#sugg').innerHTML = ['Why is my VAT a repayment this quarter?', 'My sales are up but my bank keeps going down. Why?', 'What does my accountant still need from me?']
   .map(s => `<button type="button" class="pill">${esc(s)}</button>`).join('');
 $('#sugg').addEventListener('click', e => { if (e.target.matches('.pill')) ask(e.target.textContent); });
 const summary = () => D && { quarter: Q, boxes: Object.fromEntries(Object.entries(D.vat.boxes).map(([k,b]) => [k, {label:b.label, value:b.value}])),
@@ -347,7 +346,7 @@ async function ask(q){
   setThink(true); status('Checking the close…');
   try { const res = await (await fetch(CONFIG.N8N_ASK_WEBHOOK, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q, client:'larkhall', summary:summary()})})).json();
     setThink(false); setTalk('anim'); status('Talking'); say(res.answer);
-    setTimeout(() => { setTalk(null); status("Ask me about Larkhall's numbers"); }, Math.min(6000, 55 * res.answer.length));
+    setTimeout(() => { setTalk(null); status("Ask me about your numbers"); }, Math.min(6000, 55 * res.answer.length));
     if (res.open_box) { selBox = res.open_box; tab = 'boxes'; render(); }
     if (res.open_flag) { tab = 'flags'; render(); }
   } catch (err) { setThink(false); setMood('alarmed', 1800); say('Could not reach n8n: ' + err.message, 'sys'); status('Connection problem'); }
@@ -363,7 +362,7 @@ $('#mic').addEventListener('click', async () => {
       clientTools: { get_close_summary: () => JSON.stringify(summary()), open_box: ({box}) => { if (!D.vat.boxes[box]) return 'unknown box'; selBox = box; tab = 'boxes'; render(); return 'opened'; },
         open_flags: () => { tab = 'flags'; render(); return 'opened'; } },
       onConnect: () => { $('#mic').classList.add('live'); status('Listening…'); },
-      onDisconnect: () => { live = null; $('#mic').classList.remove('live'); setTalk(null); status("Ask me about Larkhall's numbers"); },
+      onDisconnect: () => { live = null; $('#mic').classList.remove('live'); setTalk(null); status("Ask me about your numbers"); },
       onModeChange: ({mode}) => { setTalk(mode === 'speaking' ? 'anim' : null); status(mode === 'speaking' ? 'Talking' : 'Listening…'); },
       onMessage: ({message, source}) => say(message, source === 'user' ? 'me' : 'pig'),
       onError: err => { say('Voice error: ' + err, 'sys'); setMood('alarmed', 1800); } });
@@ -382,7 +381,7 @@ function showLanding(){ $('#dash').hidden = true; $('#landing').hidden = false; 
 async function handleUpload(list){
   const files = [...list].filter(f => !f.name.startsWith('.')); if (!files.length) return;
   $('#work').scrollIntoView({behavior:'smooth'});
-  const steps = [`Reading ${files.length} file${files.length>1?'s':''}`, 'Recognising bank, Stripe, bills and messages', "Checking them against the close agent's latest run", 'Opening the VAT close'];
+  const steps = [`Reading ${files.length} file${files.length>1?'s':''}`, 'Recognising bank, Stripe, bills and messages', "Checking them against your latest close", 'Opening your VAT return'];
   $('#statusCard').innerHTML = `<div class="empty"><div id="workPig" style="width:130px;margin:0 auto"></div><h3>Reading your files…</h3><ul class="steps">${steps.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
   mountPig($('#workPig')); setThink(true);
   const li = [...document.querySelectorAll('.steps li')], tick = async i => { await new Promise(r=>setTimeout(r,300)); li[i].classList.add('done'); };
@@ -394,12 +393,12 @@ async function handleUpload(list){
     (D.vat.inbox?.changes||[]).forEach(c => add(c.because));
   } catch (e) { err = e; }
   await tick(2); setThink(false);
-  if (err) { setMood('alarmed'); $('#statusCard').insertAdjacentHTML('beforeend', `<div class="err">Could not reach the close agent's results: ${esc(err.message)}</div>`); return; }
+  if (err) { setMood('alarmed'); $('#statusCard').insertAdjacentHTML('beforeend', `<div class="err">Could not load your close: ${esc(err.message)}</div>`); return; }
   const inRun = files.filter(f => known.has(f.name)), fresh = files.filter(f => !known.has(f.name));
   await tick(3);
   $('#uploadNote').innerHTML = `<div class="savebar"><b>Your upload</b> ${files.length} files · ${Object.entries(kinds).map(([k,v])=>`${v.length} ${esc(k)}`).join(' · ')}.
-    <span><b class="ok">${inRun.length}</b> are in the close agent's run from ${esc(D.vat.generated_at.replace('T',' '))}.</span>
-    ${fresh.length ? `<span><b style="color:var(--warn)">${fresh.length} new</b> (${fresh.slice(0,6).map(f=>esc(f.name)).join(', ')}${fresh.length>6?'…':''}). They join the figures after the next <code>make open</code>.</span>` : '<span>Nothing new: these figures already include every file.</span>'}</div>`;
+    <span><b class="ok">${inRun.length}</b> are already in your close from ${esc(D.vat.generated_at.replace('T',' '))}.</span>
+    ${fresh.length ? `<span><b style="color:var(--warn)">${fresh.length} new</b> (${fresh.slice(0,6).map(f=>esc(f.name)).join(', ')}${fresh.length>6?'…':''}). They will be included in your next close.</span>` : '<span>Nothing new: these figures already include every file.</span>'}</div>`;
   $('#landing').hidden = true; $('#dash').hidden = false; scrollTo(0,0); await switchQuarter(Q);
 }
 document.querySelectorAll('[data-picker]').forEach(inp => inp.addEventListener('change', e => handleUpload(e.target.files)));
