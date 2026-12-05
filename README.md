@@ -11,6 +11,7 @@ Built for the ALFRD Hackathon, Alfrd x Cognition "Agents in the Middle" track. M
 
 ## What's on the page
 
+- **Landing.** Opening the site shows the landing page with an upload. When you drop files or a folder, Piggy recognises each file (bank, Stripe, bill, invoice, receipt, email, voice note) and checks it against the close agent's latest run, then opens the dashboard. Files the run has not seen are listed as new, to be picked up by the next `make open`. **Open Larkhall's close** (or `#close` in the URL) goes straight to the dashboard.
 - **Top.** The client name, a switch between the worked quarter (Jun–Aug) and the open quarter (Sep–Nov), and a card for each VAT box. Piggy's mood follows invoice health: the share of bank lines explained, less a penalty for each open flag (3 points per high, 1 per medium, 0.25 per low). 85 and above is happy, 65 to 85 is calm, and below 65 is sad.
 - **Box drill-down.** Click a box to see every record behind it, with its file and row or page. The worked quarter also shows the check against Tom's working papers.
 - **Stripe payouts.** Pick a payout to see its sales, refunds and fees next to the matching bank line, plus every Stripe item.

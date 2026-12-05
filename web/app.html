@@ -61,10 +61,45 @@ td:first-child{white-space:nowrap}
 
 <header><div class="wrap">
   <div class="logo">piggy</div>
-  <nav class="navpills"><a href="#" class="on">Close</a><a href="#" data-openchat>Ask</a></nav>
+  <nav class="navpills"><a href="#" data-home>Upload</a><a href="#" data-goclose>Close</a><a href="#" data-openchat>Ask</a></nav>
   <a class="btn-dark" id="ghLink" target="_blank" rel="noopener" style="text-decoration:none">Backend on GitHub</a>
 </div></header>
 
+<div id="landing">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Books that<br>close themselves.</h1>
+    <p class="lead">Drop in the quarter's bank exports and paperwork. Piggy explains every line, builds the VAT return and leaves only the real questions for your accountant.</p>
+    <label class="droppill" id="heroDrop">Drop bank CSVs, invoices and receipts
+      <span class="go">↓</span><input type="file" multiple hidden data-picker></label>
+  </div>
+  <div class="pigstage"><div class="glow"></div>
+    <svg class="sparkle" style="top:4%;right:14%" viewBox="0 0 40 40"><path d="M20 0 L24 16 L40 20 L24 24 L20 40 L16 24 L0 20 L16 16Z"/></svg>
+    <div id="landPig" style="width:330px;position:relative"></div></div>
+</div></section>
+<div class="wrap">
+  <div class="features">
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+      <h3>Upload as it comes.</h3><p>Bank exports, Stripe reports, bills, receipts and the client's messages, in whatever shape they arrive.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+      <h3>Every figure traced.</h3><p>Each VAT box opens to the rows behind it, back to the original file, row and page.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <h3>People decide.</h3><p>Anything unproven or suspicious waits for Fiona, and her decision is saved for the next run.</p></div>
+  </div>
+  <section class="work" id="work">
+    <div class="card">
+      <div class="cardhead"><h2>The upload</h2><button class="ghost" id="sampleBtn">🗂 Open Larkhall's close</button></div>
+      <label class="f">Client</label><div class="chips"><span class="pill on">Larkhall Coffee Roasters Ltd</span></div>
+      <label class="f">Documents</label>
+      <label class="dz" id="dz"><b>Drop files here</b> or click to browse<br><span class="hint">Or choose the client's whole folder.</span><input type="file" multiple hidden data-picker></label>
+      <div class="actions" style="margin-top:10px"><label class="ghost">📁 Choose a folder<input type="file" webkitdirectory multiple hidden data-picker></label></div>
+    </div>
+    <div class="card" id="statusCard"><div class="empty"><div id="emptyPig" style="width:150px;margin:0 auto"></div>
+      <h3>Nothing uploaded yet</h3><p>Drop the client's files and I'll check them against the close agent's latest run, then open the VAT close.</p></div></div>
+  </section>
+</div>
+</div>
+<div id="dash" hidden>
 <section class="hero top"><div class="wrap">
   <div>
     <h1 class="client" id="client">Larkhall Coffee Roasters Ltd</h1>
@@ -80,8 +115,10 @@ td:first-child{white-space:nowrap}
 
 <main class="wrap">
   <div class="tabs" id="tabs"></div>
+  <div id="uploadNote"></div>
   <div class="panel" id="view"><p class="hint">Loading…</p></div>
 </main>
+</div>
 
 <div id="drawer"></div>
 <button id="fab" data-openchat><span id="fabPig"></span>Ask Piggy</button>
@@ -121,7 +158,8 @@ function srcLink(s){
 /* ================= Pig ================= */
 const pigs = [];
 const mountPig = el => { const svg = $('#pigtpl').content.firstElementChild.cloneNode(true); el.replaceChildren(svg); pigs.push(svg); return svg; };
-['#heroPig','#fabPig','#chatPig'].forEach(s => mountPig($(s)));
+['#heroPig','#fabPig','#chatPig','#landPig','#emptyPig'].forEach(s => mountPig($(s)));
+$('#landPig').addEventListener('click', () => setMood('happy', 1400));
 let baseMood = 'ok', moodT;
 const setMood = (m, ms) => { clearTimeout(moodT); pigs.forEach(p => p.dataset.mood = m); if (ms) moodT = setTimeout(() => setMood(baseMood), ms); };
 const setTalk = v => pigs.forEach(p => v ? p.dataset.talk = v : delete p.dataset.talk);
@@ -332,7 +370,46 @@ $('#mic').addEventListener('click', async () => {
   } catch (err) { say('Could not start voice: ' + err.message, 'sys'); setMood('alarmed', 1800); }
 });
 
-switchQuarter(Q);
+/* ================= Landing → upload → close ================= */
+const kindOf = n => { n = n.toLowerCase();
+  if (/stripe|payout_reconciliation|balance_change/.test(n)) return 'Stripe report'; if (/bank|^\d{4}-\d{2}\.csv$|statement/.test(n)) return 'bank export';
+  if (/^lcr-\d+|sales-invoice/.test(n)) return 'sales invoice'; if (/remittance/.test(n)) return 'remittance'; if (/items-|till/.test(n)) return 'till export';
+  if (/card_|thameside_card/.test(n)) return 'card statement'; if (/\.eml$/.test(n)) return 'email'; if (/_chat\.txt|whatsapp/.test(n)) return 'WhatsApp';
+  if (/\.(opus|txt)$/.test(n) && /audio|ptt/.test(n)) return 'voice note'; if (/\.(jpe?g|png|heic)$/.test(n)) return 'photo or receipt';
+  if (/\.(pdf|xml)$/.test(n)) return 'bill'; if (/\.xlsx?$/.test(n)) return 'spreadsheet'; return 'other'; };
+function showDash(){ $('#landing').hidden = true; $('#dash').hidden = false; scrollTo(0,0); if (!D) switchQuarter(Q); }
+function showLanding(){ $('#dash').hidden = true; $('#landing').hidden = false; scrollTo(0,0); setMood('ok'); }
+async function handleUpload(list){
+  const files = [...list].filter(f => !f.name.startsWith('.')); if (!files.length) return;
+  $('#work').scrollIntoView({behavior:'smooth'});
+  const steps = [`Reading ${files.length} file${files.length>1?'s':''}`, 'Recognising bank, Stripe, bills and messages', "Checking them against the close agent's latest run", 'Opening the VAT close'];
+  $('#statusCard').innerHTML = `<div class="empty"><div id="workPig" style="width:130px;margin:0 auto"></div><h3>Reading your files…</h3><ul class="steps">${steps.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+  mountPig($('#workPig')); setThink(true);
+  const li = [...document.querySelectorAll('.steps li')], tick = async i => { await new Promise(r=>setTimeout(r,300)); li[i].classList.add('done'); };
+  await tick(0); const kinds = {}; files.forEach(f => (kinds[kindOf(f.name)] ??= []).push(f.name)); await tick(1);
+  let known = new Set(), err = null;
+  try { D = await load(Q);
+    const add = s => s?.file && known.add(s.file.split('/').pop());
+    D.records.forEach(r => add(r.source)); D.bank.forEach(b => add(b.source)); D.flags.forEach(f => (f.evidence||[]).forEach(add));
+    (D.vat.inbox?.changes||[]).forEach(c => add(c.because));
+  } catch (e) { err = e; }
+  await tick(2); setThink(false);
+  if (err) { setMood('alarmed'); $('#statusCard').insertAdjacentHTML('beforeend', `<div class="err">Could not reach the close agent's results: ${esc(err.message)}</div>`); return; }
+  const inRun = files.filter(f => known.has(f.name)), fresh = files.filter(f => !known.has(f.name));
+  await tick(3);
+  $('#uploadNote').innerHTML = `<div class="savebar"><b>Your upload</b> ${files.length} files · ${Object.entries(kinds).map(([k,v])=>`${v.length} ${esc(k)}`).join(' · ')}.
+    <span><b class="ok">${inRun.length}</b> are in the close agent's run from ${esc(D.vat.generated_at.replace('T',' '))}.</span>
+    ${fresh.length ? `<span><b style="color:var(--warn)">${fresh.length} new</b> (${fresh.slice(0,6).map(f=>esc(f.name)).join(', ')}${fresh.length>6?'…':''}). They join the figures after the next <code>make open</code>.</span>` : '<span>Nothing new: these figures already include every file.</span>'}</div>`;
+  $('#landing').hidden = true; $('#dash').hidden = false; scrollTo(0,0); await switchQuarter(Q);
+}
+document.querySelectorAll('[data-picker]').forEach(inp => inp.addEventListener('change', e => handleUpload(e.target.files)));
+for (const z of [$('#dz'), $('#heroDrop')]) {
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); }); z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); handleUpload(e.dataTransfer.files); });
+}
+$('#sampleBtn').addEventListener('click', () => { $('#uploadNote').innerHTML = ''; showDash(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-home]')) { e.preventDefault(); showLanding(); } else if (e.target.closest('[data-goclose]')) { e.preventDefault(); showDash(); } });
+if (location.hash === '#close' || params.get('q')) showDash(); else setMood('ok');
 </script>
 </body>
 </html>
