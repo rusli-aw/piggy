@@ -261,6 +261,7 @@ V.payouts = () => {
     <table><tr><th>Date</th><th>Item</th><th class="n">Gross</th><th>Came from</th></tr>${items.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.description)}<div class="hint">${esc(r.kind)}</div></td><td class="n">${gbp(r.gross ?? r.net)}</td><td>${srcLink(r.source)}</td></tr>`).join('')}</table></div></div>`;
 };
 
+const isHold = f => /security|bank details/i.test(f.id + f.title);
 V.flags = () => {
   const order = {high:0, medium:1, low:2};
   const flags = D.flags.slice().sort((a,b) => (!!decisions[a.id]) - (!!decisions[b.id]) || order[a.severity] - order[b.severity]);
@@ -270,14 +271,14 @@ V.flags = () => {
       <span class="hint">Put it at <code>out/decisions.json</code> and the next <code>make open</code> applies it.</span></div>` +
   flags.map(f => { const d = decisions[f.id], done = d || f.status !== 'open';
     return `<div class="qcard"><h4>${esc(f.title)} <span class="tag ${f.severity}">${f.severity}</span> ${f.amount!=null?`<span class="hint">${gbp(f.amount)} · ${esc(f.date||'')}</span>`:''}
-      ${/security|bank details/i.test(f.id+f.title) && !d ? '<span class="tag hold">on hold</span>' : ''}</h4>
+      ${isHold(f) && !d ? '<span class="tag hold">on hold</span>' : ''}</h4>
       <div>${esc(f.reason)}</div><div class="hint">Tried: ${esc(f.tried||'')}</div>
       ${(f.evidence||[]).map(e => `<div class="ev"><b>evidence</b>${srcLink(e)}${e.quote?`<div class="quote">${esc(e.quote)}</div>`:''}</div>`).join('')}
       <div class="ask"><b>Question for ${f.ask === 'Maya' ? 'you' : 'your accountant'}.</b> ${esc(f.question)}</div>
       ${d ? `<div class="done">✓ <b>${esc(d.decision)}</b> · ${esc(d.at)}${d.note?' · '+esc(d.note):''} <button class="pill" data-undo="${esc(f.id)}">Undo</button></div>`
         : f.status !== 'open' ? `<div class="done">Status from the backend: <b>${esc(f.status)}</b>${f.decision_note?' · '+esc(f.decision_note):''}</div>`
-        : `<div class="actions"><input data-note="${esc(f.id)}" placeholder="Note (optional)" style="border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:13px var(--font);flex:1;min-width:160px">
-          <button class="pill on" data-decide="${esc(f.id)}" data-d="accepted">Accept</button><button class="pill" data-decide="${esc(f.id)}" data-d="rejected">Reject</button>
+        : `<div class="actions">${isHold(f)?`<label class="hint" style="width:100%"><input type="checkbox" data-verify="${esc(f.id)}"> Verified by phone on a number we already trust</label>`:''}<input data-note="${esc(f.id)}" placeholder="Note (optional)" style="border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:13px var(--font);flex:1;min-width:160px">
+          <button class="pill on" data-decide="${esc(f.id)}" data-d="accepted" ${isHold(f)?'disabled title="Verify by phone first"':''}>Accept</button><button class="pill" data-decide="${esc(f.id)}" data-d="rejected">Reject</button>
           <button class="pill" data-decide="${esc(f.id)}" data-d="ask client">Ask client</button></div>`}</div>`; }).join('');
 };
 
@@ -329,6 +330,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('input', e => { if (e.target.matches('[data-filter]')) { filter = e.target.value; const pos = e.target.selectionStart; render(); const i = $('[data-filter]'); i.focus(); i.setSelectionRange(pos, pos); } });
 document.addEventListener('change', e => { if (e.target.matches('[data-onlyflagged]')) { bankOnlyFlagged = e.target.checked; render(); } });
+document.addEventListener('change', e => { if (e.target.dataset.verify) { const b = document.querySelector(`[data-decide="${CSS.escape(e.target.dataset.verify)}"][data-d="accepted"]`); if (b) b.disabled = !e.target.checked; } });
 
 /* ================= Ask Piggy ================= */
 const say = (t, who='pig') => { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = t; $('#msgs').append(d); $('#msgs').scrollTop = 1e9; };
